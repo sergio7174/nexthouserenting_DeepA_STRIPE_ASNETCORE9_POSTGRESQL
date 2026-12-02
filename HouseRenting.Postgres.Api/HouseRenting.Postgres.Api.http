@@ -1,0 +1,6 @@
+@HouseRenting.Postgres.Api_HostAddress = http://localhost:5155
+
+GET {{HouseRenting.Postgres.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
