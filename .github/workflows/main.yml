@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-ci:
+    name: Backend Restore, Build & Test (.NET 9)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: HouseRenting.Postgres.Api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Restore NuGet dependencies
+        run: dotnet restore "HouseRenting.Postgres.Api.csproj"
+
+      - name: Build ASP.NET Core 9 API
+        run: dotnet build "HouseRenting.Postgres.Api.csproj" --configuration Release --no-restore
+
+      - name: Run tests (if test project exists)
+        run: |
+          if ls *.Tests.csproj 1> /dev/null 2>&1; then
+            dotnet test --configuration Release --no-build
+          else
+            echo "No test project found, skipping dotnet test."
+          fi
+
+  frontend-ci:
+    name: Frontend Lint & Production Build (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install frontend dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps
+          else
+            npm install --legacy-peer-deps
+          fi
+
+      - name: Run linter (if configured)
+        run: npm run lint --if-present
+
+      - name: Build Next.js frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:5000
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
+
+  docker-compose-ci:
+    name: Docker Compose Config & Image Build Check
+    runs-on: ubuntu-latest
+    needs: [backend-ci, frontend-ci]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate docker-compose.yml
+        run: docker compose config -q
+
+      - name: Build Docker images
+        run: docker compose build
