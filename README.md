@@ -43,7 +43,7 @@
 
 - **Frontend (`:3000`)**: Next.js (App Router / Pages Router), React, TypeScript, Redux Toolkit, Bootstrap / CSS Modules, `PayNowButton`, `/booking/success` &amp; `/booking/cancel` pages, `AiChatWidget` with HITL interactive cards, and Next.js server `instrumentation.ts`.
 - **Backend API &amp; TypeScript Agent (`:3001` in `backend-pg/`)**: Asp.Net:core 9 + postgres` (`pg`) handling house listings (`houses`), bookings (`booking_details`), admin/owner/tenant workflows, TypeScript LangGraph agent routes (`/api/agent/turn`) with tenant-scoped thread IDs (`scopedThreadId`) and `interrupt()` / `Command({ resume })`, Zod request/query validation, positive integer ID validation, Stripe Checkout (`POST /create-checkout-session`), raw-body Stripe webhook processing (`POST /api/payments/webhook`), `pino` / `pino-http` structured logging, and OpenTelemetry tracing (`instrumentation.ts`).
-- **AI Helper Service (`:8000`)**: Python 3.13, FastAPI (SSE streaming &amp; `/api/agent/turn`), LangGraph / Deep Agents, `MemorySaver` checkpointer keyed on `thread_id`, `httpx`, and `pytest` + `pytest-asyncio`.
+- **AI Helper Service (`:5155`)**: Python 3.13, FastAPI (SSE streaming &amp; `/api/agent/turn`), LangGraph / Deep Agents, `MemorySaver` checkpointer keyed on `thread_id`, `httpx`, and `pytest` + `pytest-asyncio`.
 - **Database**: PostgreSQL managed with Drizzle ORM (`drizzle-kit` migrations &amp; Drizzle Studio), storing relational tables (`users`, `houses`, `booking_details`) with native PostgreSQL enums, integer primary keys, foreign key constraints, and payment tracking fields (`paymentStatus`, `stripeSession
 
 ---
